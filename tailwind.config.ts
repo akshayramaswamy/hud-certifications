@@ -1,0 +1,129 @@
+import type { Config } from "tailwindcss";
+
+export default {
+  darkMode: ["class"],
+  content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
+  prefix: "",
+  theme: {
+    container: {
+      center: true,
+      padding: "2rem",
+      screens: {
+        "2xl": "1400px",
+      },
+    },
+    extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+      },
+      colors: {
+        border: "hsl(var(--border))",
+        input: "hsl(var(--input))",
+        ring: "hsl(var(--ring))",
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        primary: {
+          DEFAULT: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
+          dark: "hsl(var(--primary-dark))",
+          "dark-foreground": "hsl(var(--primary-dark-foreground))",
+          light: "hsl(var(--primary-light))",
+          "light-foreground": "hsl(var(--primary-light-foreground))",
+        },
+        secondary: {
+          DEFAULT: "hsl(var(--secondary))",
+          foreground: "hsl(var(--secondary-foreground))",
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
+        },
+        muted: {
+          DEFAULT: "hsl(var(--muted))",
+          foreground: "hsl(var(--muted-foreground))",
+        },
+        accent: {
+          DEFAULT: "hsl(var(--accent))",
+          foreground: "hsl(var(--accent-foreground))",
+        },
+        popover: {
+          DEFAULT: "hsl(var(--popover))",
+          foreground: "hsl(var(--popover-foreground))",
+        },
+        card: {
+          DEFAULT: "hsl(var(--card))",
+          foreground: "hsl(var(--card-foreground))",
+        },
+        sidebar: {
+          DEFAULT: "hsl(var(--sidebar-background))",
+          foreground: "hsl(var(--sidebar-foreground))",
+          muted: "hsl(var(--sidebar-muted))",
+          hover: "hsl(var(--sidebar-hover))",
+          active: "hsl(var(--sidebar-active))",
+          border: "hsl(var(--sidebar-border))",
+          accent: "hsl(var(--sidebar-accent))",
+        },
+        status: {
+          waiting: "hsl(var(--status-waiting))",
+          "waiting-bg": "hsl(var(--status-waiting-bg))",
+          new: "hsl(var(--status-new))",
+          "new-bg": "hsl(var(--status-new-bg))",
+        },
+        badge: {
+          new: "hsl(var(--badge-new))",
+        },
+        link: "hsl(var(--link))",
+        highlight: "hsl(var(--highlight))",
+        "table-header": "hsl(var(--table-header))",
+        "info-banner": "hsl(var(--info-banner))",
+        "info-banner-border": "hsl(var(--info-banner-border))",
+        cert: {
+          "not-started": "hsl(var(--cert-not-started))",
+          "not-started-bg": "hsl(var(--cert-not-started-bg))",
+          started: "hsl(var(--cert-started))",
+          "started-bg": "hsl(var(--cert-started-bg))",
+          submitted: "hsl(var(--cert-submitted))",
+          "submitted-bg": "hsl(var(--cert-submitted-bg))",
+          approved: "hsl(var(--cert-approved))",
+          "approved-bg": "hsl(var(--cert-approved-bg))",
+          correction: "hsl(var(--cert-correction))",
+          "correction-bg": "hsl(var(--cert-correction-bg))",
+        },
+        notice: {
+          "120d": "hsl(var(--notice-120d))",
+          "90d": "hsl(var(--notice-90d))",
+          "60d": "hsl(var(--notice-60d))",
+        },
+        waiting: {
+          agent: "hsl(var(--waiting-agent))",
+          "agent-bg": "hsl(var(--waiting-agent-bg))",
+          applicant: "hsl(var(--waiting-applicant))",
+          "applicant-bg": "hsl(var(--waiting-applicant-bg))",
+        },
+      },
+      borderRadius: {
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
+      },
+      fontSize: {
+        "2xs": ["0.625rem", { lineHeight: "0.875rem" }],
+      },
+      keyframes: {
+        "accordion-down": {
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
+        },
+        "accordion-up": {
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
+        },
+      },
+      animation: {
+        "accordion-down": "accordion-down 0.2s ease-out",
+        "accordion-up": "accordion-up 0.2s ease-out",
+      },
+    },
+  },
+  plugins: [require("tailwindcss-animate")],
+} satisfies Config;

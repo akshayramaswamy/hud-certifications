@@ -1,0 +1,2 @@
+# This directory contains pre-generated filled PDF forms
+# Run `npm run generate-forms` to populate this directory
