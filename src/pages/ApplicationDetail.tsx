@@ -324,70 +324,57 @@ const scorecardByProgram: Record<string, Array<{
 
 // Mock data for application - dynamic based on route
 const getApplicationData = (certId: string) => {
-  // Default data structure
-  const baseData = {
+  // Look up the certification from the data source
+  const cert = certifications.find(c => c.id === certId);
+
+  // Generate email-safe name
+  const toEmail = (name: string) =>
+    name.toLowerCase().replace(/\s+/g, ".") + "@email.com";
+  const toPhone = (idx: number) =>
+    `(${200 + idx}) ${String(990 + idx).padStart(3, "0")}-${String(7000 + parseInt(certId, 10) + idx).slice(-4)}`;
+
+  // Build applicants from tenants
+  const applicants = cert
+    ? cert.tenants.map((t, idx) => ({
+        id: String(idx + 1),
+        name: t.name,
+        role: t.isPrimary ? "Primary" : "Co-Applicant",
+        email: toEmail(t.name),
+        phone: toPhone(idx),
+        progress: t.isPrimary ? Math.min(100, cert.progress + 5) : Math.max(40, cert.progress - 15),
+      }))
+    : [
+        { id: "1", name: "Unknown Tenant", role: "Primary", email: "tenant@email.com", phone: "(000) 000-0000", progress: 0 },
+      ];
+
+  return {
     id: certId,
-    building: "Riverside Commons",
-    unit: "215",
-    program: "Section 8 PBRA",
-    hapContractNumber: "HAP-NY-2024-0012",
-    householdSize: 2,
-    recertificationDate: "Mar 01, 2026",
+    building: cert?.building ?? "Unknown Building",
+    unit: cert?.unit ?? "—",
+    program: cert?.programs?.[0] ?? "Section 8 PBRA",
+    hapContractNumber: cert?.hapContractNumber ?? "—",
+    householdSize: cert?.tenants?.length ?? 1,
+    recertificationDate: cert?.certificationDueDate ?? "—",
     leaseTerm: "12",
-    applicants: [
-      {
-        id: "1",
-        name: "Riccardo Garcia",
-        role: "Primary",
-        email: "riccardo.garcia@email.com",
-        phone: "(215) 990-7036",
-        progress: 92,
-      },
-      {
-        id: "2",
-        name: "Maria Garcia",
-        role: "Co-Applicant",
-        email: "maria.garcia@email.com",
-        phone: "(215) 990-7037",
-        progress: 68,
-      },
-    ],
+    applicants,
     keyEvents: {
-      submitted: "Jan 29, 2026 2:37 PM",
-      submittedBy: "Riccardo Garcia",
+      submitted: cert?.lastApplicantTouch ?? "—",
+      submittedBy: cert?.tenants?.[0]?.name ?? "—",
     },
-    // PBRA financial data for this household
+    // PBRA financial data pulled from the certification
     householdIncome: {
-      annualGrossIncome: 70075,
-      adjustedAnnualIncome: 65115, // after $480 dependent + $400 elderly/disabled + $3,960 other deductions
-      totalDeductions: 4960,
-      monthlyAdjustedIncome: 5426.25,
-      ttp: 630,            // max(30% × $5,426.25 = $1,627.88... wait, using cert data: TTP=$630 from certifications.ts
-      contractRent: 1150,
-      utilityAllowance: 125,
-      hap: 520,
-      tenantRent: 505,
-      grossRent: 1275,
+      annualGrossIncome: cert?.annualGrossIncome ?? 0,
+      adjustedAnnualIncome: cert?.adjustedAnnualIncome ?? 0,
+      totalDeductions: (cert?.annualGrossIncome ?? 0) - (cert?.adjustedAnnualIncome ?? 0),
+      monthlyAdjustedIncome: (cert?.adjustedAnnualIncome ?? 0) / 12,
+      ttp: cert?.ttp ?? 0,
+      contractRent: cert?.contractRent ?? 0,
+      utilityAllowance: cert?.utilityAllowance ?? 0,
+      hap: cert?.hap ?? 0,
+      tenantRent: cert?.tenantRent ?? 0,
+      grossRent: cert?.grossRent ?? 0,
     },
   };
-
-  // Map certification IDs to specific data
-  const certificationMap: Record<string, Partial<typeof baseData>> = {
-    "489": { building: "Riverside Commons", unit: "215", program: "Section 8 PBRA", hapContractNumber: "HAP-NY-2024-0012" },
-    "490": { building: "Oakwood Terrace", unit: "3B", program: "Section 8 PBRA", hapContractNumber: "HAP-NY-2024-0013" },
-    "491": { building: "Maple Heights", unit: "7C", program: "Section 8 PBRA", hapContractNumber: "HAP-NY-2024-0014" },
-    "492": { building: "Cedar Park Apts", unit: "412", program: "Section 8 PBRA", hapContractNumber: "HAP-NY-2024-0015" },
-    "493": { building: "Willowbrook Village", unit: "101-A", program: "Section 8 PBRA", hapContractNumber: "HAP-NY-2024-0016" },
-    "494": { building: "Sunrise Gardens", unit: "1205", program: "Section 8 PBRA", hapContractNumber: "HAP-NY-2024-0017" },
-    "495": { building: "Elmwood Residences", unit: "2F", program: "Section 8 PBRA", hapContractNumber: "HAP-NY-2024-0018" },
-    "496": { building: "Pine Valley Estates", unit: "308", program: "Section 8 PBRA", hapContractNumber: "HAP-NY-2024-0019" },
-    "497": { building: "Brookside Manor", unit: "505", program: "Section 8 PBRA", hapContractNumber: "HAP-NY-2024-0020" },
-    "498": { building: "Lakeview Heights", unit: "11B", program: "Section 8 PBRA", hapContractNumber: "HAP-NY-2024-0021" },
-    "499": { building: "Highland Park", unit: "204", program: "Section 8 PBRA", hapContractNumber: "HAP-NY-2024-0022" },
-  };
-
-  const certData = certificationMap[certId] || {};
-  return { ...baseData, ...certData, id: certId };
 };
 
 // Default applicationData for child components
